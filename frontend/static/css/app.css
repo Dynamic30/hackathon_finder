@@ -41,6 +41,7 @@ body { padding-bottom: 100px; }
 .controls { max-width: 1080px; margin: 0 auto; padding: 12px 24px 8px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .controls-right { display: flex; align-items: center; gap: 10px; }
 .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+#orgTabs { flex-basis: 100%; }
 .tab {
   background: var(--surface); border: 1px solid var(--line); cursor: pointer;
   font-family: inherit; font-size: 13.5px; font-weight: 600; color: var(--ink-soft);
