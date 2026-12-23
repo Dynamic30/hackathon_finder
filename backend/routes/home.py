@@ -7,18 +7,47 @@ from limits_decorator import cache, rate_limit
 from typing import Annotated, Literal
 from database import get_db
 from model import Hackathon
-from datetime import datetime, timezone
+from organizer_tiers import get_organizer_tier
+from datetime import datetime, timezone, date
+from pydantic import BaseModel, RootModel
+import requests
 
-
-# from backend.db import 
+load_dotenv()
+# from backend.db import
 router = APIRouter()
 
+FX_BASE = "INR"
+FX_SYMBOLS = ["USD", "EUR", "GBP", "CAD", "AUD", "MXN"]
+
+class FXQuote(BaseModel):
+    date: date
+    base: str
+    quote: str
+    rate: float
+
+FXRates = RootModel[list[FXQuote]]
+
+@cache(expire=86400)
+async def rate_conversion():
+    CURRENCY_TO_INR = {"INR": 1, "USD": 88, "EUR": 96, "GBP": 112, "CAD": 64, "AUD": 58, "MXN": 4.8}
+
+    try:
+        response = requests.get(
+            "https://api.frankfurter.dev/v2/rates",
+            params={"base": FX_BASE, "quotes": ",".join(FX_SYMBOLS)},
+            timeout=5,
+        )
+        response.raise_for_status()
+        quotes = FXRates.model_validate_json(response.text).root
+        rates = {q.quote: round(1 / q.rate, 4) for q in quotes}
+        rates["INR"] = 1
+        return rates
+
+    except Exception:
+        return CURRENCY_TO_INR
 
 
-
-def priority(all_hackathons):
-
-    CURRENCY_TO_INR = {None: 1, "INR": 1, "USD": 88, "EUR": 96, "GBP": 112, "CAD": 64, "AUD": 58, "MXN": 4.8}
+def priority(all_hackathons, rates):
 
     scored_hackathons = []
 
@@ -46,7 +75,8 @@ def priority(all_hackathons):
                 urgency_score = 8
 
         # prize: cash value, normalized to INR so currencies compare (0-35)
-        prize_in_inr = (hackathon.prize_amount or 0) * CURRENCY_TO_INR.get(hackathon.prize_currency, 1)
+        # unrecognized/missing currency -> 0, not 1: don't guess a real amount is INR
+        prize_in_inr = (hackathon.prize_amount or 0) * rates.get(hackathon.prize_currency, 0)
         if prize_in_inr >= 500000:
             prize_score = 35
         elif prize_in_inr >= 100000:
@@ -73,11 +103,13 @@ def priority(all_hackathons):
         else:
             popularity_score = 0
 
-        total_score = urgency_score + prize_score + popularity_score
+        organizer_tier, boost = get_organizer_tier(hackathon)
+        total_score = urgency_score + prize_score + popularity_score + boost
         tier = "high" if total_score >= 60 else "medium" if total_score >= 35 else "low"
 
         hackathon.priority_score = total_score
         hackathon.priority_tier = tier
+        hackathon.organizer_tier = organizer_tier
         scored_hackathons.append(hackathon)
 
     scored_hackathons.sort(key=lambda hackathon: hackathon.priority_score, reverse=True)
@@ -92,6 +124,7 @@ async def all_cards(
     db: Annotated[Session, Depends(get_db)],
     sort_by: Literal["Prize", "Urgency", "Recent", "Priority"] = "Priority",
     tier: Literal["high", "medium", "low"] | None = None,
+    organizer_tier: Literal["flagship", "major", "minor"] | None = None,
     status: Literal["active", "inactive", "all"] = "active",
     skip: int = Query(0, ge=0),
     limit: int = Query(10, ge=1, le=100),
@@ -125,10 +158,14 @@ async def all_cards(
         query = query.where(or_(*(f.ilike(like, escape="\\") for f in fields)))
 
     all_hackathons = db.execute(query).scalars().all()
-    ranked = priority(all_hackathons)
+    rates = await rate_conversion()
+    ranked = priority(all_hackathons, rates)
 
     if tier is not None:
         ranked = [hackathon for hackathon in ranked if hackathon.priority_tier == tier]
+
+    if organizer_tier is not None:
+        ranked = [hackathon for hackathon in ranked if hackathon.organizer_tier == organizer_tier]
 
     if sort_by == "Prize":
         ranked.sort(key=lambda hackathon: hackathon.prize_amount or 0, reverse=True)
@@ -146,3 +183,4 @@ async def all_cards(
 async def last_updated(request: Request,db: Annotated[Session,Depends(get_db)]):
     ts = db.execute(select(func.max(Hackathon.scraped_at))).scalar()
     return {"scraped_at": ts.isoformat() if ts else None}
+

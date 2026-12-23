@@ -32,6 +32,7 @@ class CARDS(BaseModel):
     reg_end_at: datetime | None = None
     end_at: datetime | None = None
     priority_tier: str          # set by priority()
+    organizer_tier: str | None = None  # set by priority()
 
 class HackathonDetail(CARDS):
     description: str | None = None

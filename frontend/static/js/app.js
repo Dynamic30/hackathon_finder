@@ -1,5 +1,5 @@
 const BATCH = 30;
-const state = { tier: "", status: "active", sort: "Urgency", q: "" };
+const state = { tier: "", organizerTier: "", status: "active", sort: "Urgency", q: "" };
 let items = [];
 let hasMore = true;
 let loading = false;
@@ -241,6 +241,7 @@ function setDark(on) {
 }
 
 bindGroup("tabs", "tier");
+bindGroup("orgTabs", "organizerTier");
 bindGroup("statusToggle", "status");
 
 $("sortBtn").addEventListener("click", () => sortMenu.classList.toggle("open"));
