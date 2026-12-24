@@ -18,6 +18,25 @@ async def lifespan(app:FastAPI):
 
 app = FastAPI(title="Hackathon Finder",lifespan=lifespan,docs_url=None,redoc_url=None,openapi_url=None)
 FRONTEND = Path(__file__).resolve().parent.parent / "frontend"
+SECURITY_HEADERS = {
+    "X-Frame-Options": "DENY",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Content-Security-Policy": (
+        "default-src 'self'; "
+        "script-src 'self' 'unsafe-inline'; "
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://api.fontshare.com; "
+        "font-src https://fonts.gstatic.com https://cdn.fontshare.com; "
+        "img-src 'self' data:; connect-src 'self'; "
+        "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    ),
+}
+
+@app.middleware("http")
+async def security_headers(request, call_next):
+    response = await call_next(request)
+    response.headers.update(SECURITY_HEADERS)
+    return response
 
 
 app.include_router(home_router,prefix="/v1")

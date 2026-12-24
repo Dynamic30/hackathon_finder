@@ -10,7 +10,9 @@ async function getJSON(url, signal) {
     throw err.name === "AbortError" ? err : new Error(ERRORS.network);
   });
   if (!res.ok) throw new Error(ERRORS[res.status] || ERRORS.other);
-  return res.json();
+  return res.json().catch(err => {
+    throw err.name === "AbortError" ? err : new Error(ERRORS.other);
+  });
 }
 
 function fetchCards({ tier, organizerTier, status, sort, q }, skip, batch, signal) {
@@ -23,6 +25,10 @@ function fetchCards({ tier, organizerTier, status, sort, q }, skip, batch, signa
 
 function fetchLastUpdated() {
   return getJSON("/v1/last_updated");
+}
+
+function fetchCalendar(month) {             // "2027-01-01": everything open that closes that month
+  return getJSON(`/v1/calendar?month=${month}`);
 }
 
 function fetchCard(source, sourceId, signal) {

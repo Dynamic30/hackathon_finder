@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Request, Depends, Query
 from sqlalchemy import select, func, or_
-from sqlalchemy.orm import Session, load_only
+from sqlalchemy.orm import Session, load_only, defer
 from schema import CARDS, PriorityCard
 from dotenv import load_dotenv
 from limits_decorator import cache, rate_limit
@@ -8,7 +8,7 @@ from typing import Annotated, Literal
 from database import get_db
 from model import Hackathon
 from organizer_tiers import get_organizer_tier
-from datetime import datetime, timezone, date
+from datetime import datetime, timezone, date, timedelta
 from pydantic import BaseModel, RootModel
 import requests
 
@@ -184,3 +184,30 @@ async def last_updated(request: Request,db: Annotated[Session,Depends(get_db)]):
     ts = db.execute(select(func.max(Hackathon.scraped_at))).scalar()
     return {"scraped_at": ts.isoformat() if ts else None}
 
+IST = timezone(timedelta(hours=5, minutes=30))
+
+
+@router.get("/calendar", response_model=list[CARDS])
+@rate_limit()
+@cache(expire=3600)
+async def get_calendar(
+    request: Request,
+    db: Annotated[Session, Depends(get_db)],
+    month: date | None = Query(None, ge=date(2000, 1, 1), le=date(2100, 12, 31)),      # any day in that month, e.g. 2027-01-01
+):
+    day = month or datetime.now(IST)
+    start = datetime(day.year, day.month, 1, tzinfo=IST)
+    end = (start + timedelta(days=32)).replace(day=1)      # 1st of the next month
+    closes = func.coalesce(Hackathon.reg_end_at, Hackathon.end_at)
+
+    query = (
+        select(Hackathon)
+        .options(defer(Hackathon.description))
+        .where(
+            or_(Hackathon.is_active, closes <= datetime.now(timezone.utc)),   # open ones, plus those already over
+            closes >= start, closes < end,
+        )
+    )
+    hackathons = db.execute(query).scalars().all()
+    ranked = priority(hackathons, await rate_conversion())
+    return [CARDS.model_validate(h, from_attributes=True).model_dump(mode="json") for h in ranked]

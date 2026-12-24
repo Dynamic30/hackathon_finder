@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>How Priority Works – Hackathon Finder</title>
+<meta name="description" content="How Hackathon Finder scores and ranks hackathons in India: closing deadline, prize money, registrations and who is organizing.">
+<link rel="canonical" href="https://hackathon-finder-teal.vercel.app/how-it-works.html">
+<link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("theme") || "light"; } catch (e) {}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=ranade@400,500,600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/static/css/base.css?v=11">
+<script src="/static/js/theme.js?v=11" defer></script>
+<style>
+.section { padding: var(--space-xl) 0; border-top: 1px solid var(--color-rule); }
+.section:first-of-type { border-top: none; }
+.section-title { font-size: 22px; line-height: 1.16; margin-bottom: var(--space-sm); }
+.section-body { color: var(--color-muted); font-size: 14.5px; line-height: 1.65; margin-bottom: var(--space-md); }
+.section-body strong, .note-card strong { color: var(--color-ink); font-weight: 600; }
+
+.score-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-sm); margin: var(--space-lg) 0; text-align: center; }
+.score-card { background: var(--color-sheet); border-radius: var(--radius-card); padding: var(--space-lg) var(--space-md); box-shadow: var(--shadow-sm); }
+.score-card svg { width: 46px; height: 46px; display: block; margin: 0 auto var(--space-sm); transform: rotate(-90deg); }
+.score-card circle { fill: none; stroke: var(--color-rule); stroke-width: 4; }
+.score-card .arc { stroke: var(--color-accent); stroke-linecap: round; stroke-dasharray: 119.4; }
+.score-card .n { font-family: var(--font-fig); font-size: 30px; font-weight: 600; }
+.score-card .n small { font-family: var(--font-display); font-size: 13px; font-weight: 500; color: var(--color-muted); }
+.score-card .l { font-size: 13px; font-weight: 600; margin-top: var(--space-xs); }
+.score-card .d { font-size: 12px; color: var(--color-muted); margin-top: var(--space-2xs); line-height: 1.4; }
+
+.tier-legend { display: flex; flex-direction: column; gap: var(--space-xs); margin-top: var(--space-lg); }
+.tier-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); background: var(--color-sheet); border-radius: var(--radius-inner); padding: var(--space-sm) var(--space-md); box-shadow: var(--shadow-sm); font-size: 13px; }
+.pill-legend { display: inline-flex; align-items: center; gap: var(--space-xs); font-weight: 600; }
+.pill-legend::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.pill-legend.high { color: var(--tier-high); }
+.pill-legend.medium { color: var(--tier-med); }
+.pill-legend.low { color: var(--tier-low); }
+.range { color: var(--color-muted); font-weight: 500; }
+
+.org-grid { display: flex; flex-direction: column; gap: var(--space-sm); margin: var(--space-lg) 0; }
+.org-card { background: var(--color-sheet); border-radius: var(--radius-card); padding: var(--space-md) var(--space-lg); box-shadow: var(--shadow-sm); }
+.org-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); margin-bottom: var(--space-xs); font-size: 15.5px; font-weight: 600; }
+.org-boost { font-family: var(--font-fig); font-size: 14px; color: var(--color-accent); }
+.org-bar { height: 7px; border-radius: var(--radius-pill); background: var(--color-paper-2); overflow: hidden; margin-bottom: var(--space-sm); }
+.org-bar div { height: 100%; border-radius: var(--radius-pill); background: var(--color-accent); }
+.org-examples { font-size: 13px; color: var(--color-muted); }
+.org-examples b { color: var(--color-ink-2); font-weight: 600; }
+
+.note-card { background: var(--color-paper-2); border-radius: var(--radius-inner); padding: var(--space-md); font-size: 13.5px; color: var(--color-muted); line-height: 1.6; margin-top: var(--space-md); }
+@media (max-width: 640px) { .score-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container header-inner">
+    <a class="brand" href="/">
+      <span class="brand-mark">H</span>
+      <span class="brand-name">Hackathon Finder</span>
+      <span class="brand-tag">IN</span>
+    </a>
+    <nav class="header-nav" aria-label="Pages">
+      <a class="nav-link" href="/how-it-works.html" aria-current="page">How it works</a>
+      <a class="nav-link" href="/hackathon-prediction.html"><span class="long">Hackathon prediction</span><span class="short">Prediction</span><span class="soon-tag">Soon</span></a>
+    </nav>
+    <div class="header-right">
+      <div class="header-actions">
+        <button class="icon-btn" id="themeToggle" title="Light or dark" aria-label="Toggle dark mode"><svg class="i-moon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="container narrow">
+  <div class="page-hero">
+    <h1 class="page-title">How priority is worked out</h1>
+    <p class="page-lede">Hackathon Finder doesn’t just list hackathons in the order they were found. Every one gets a score, and that score is what makes it high, medium or low priority.</p>
+  </div>
+
+  <section class="section" aria-labelledby="scoreTitle">
+    <h2 class="section-title" id="scoreTitle">Three things, out of 100</h2>
+    <p class="section-body">Every hackathon gets a score out of 100: <strong>how soon registration closes</strong> counts for up to 55 points, <strong>the prize money</strong> for up to 35, and <strong>how many people have registered</strong> for up to 10.</p>
+
+    <div class="score-grid">
+      <div class="score-card">
+        <svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="19"/><circle class="arc" cx="23" cy="23" r="19" stroke-dashoffset="53.7"/></svg>
+        <div class="n">55<small>/100</small></div>
+        <div class="l">Closing deadline</div>
+        <div class="d">Closing within 3 days earns the most; a closed hackathon earns none.</div>
+      </div>
+      <div class="score-card">
+        <svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="19"/><circle class="arc" cx="23" cy="23" r="19" stroke-dashoffset="77.6"/></svg>
+        <div class="n">35<small>/100</small></div>
+        <div class="l">Prize money</div>
+        <div class="d">Converted to rupees first, so a $25,000 prize compares fairly with a ₹5,00,000 one.</div>
+      </div>
+      <div class="score-card">
+        <svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="19"/><circle class="arc" cx="23" cy="23" r="19" stroke-dashoffset="107.5"/></svg>
+        <div class="n">10<small>/100</small></div>
+        <div class="l">Registrations</div>
+        <div class="d">How many people have already signed up, a tiebreaker rather than the main signal.</div>
+      </div>
+    </div>
+
+    <p class="section-body">A deadline in the next 3 days that’s only a guess, rather than one stated by the organizer, earns 33 points instead of 55. Hackathon Finder would rather undersell an uncertain date than send you chasing one that turns out wrong. If no date is known at all, it gets 14.</p>
+
+    <div class="tier-legend">
+      <div class="tier-row"><span class="pill-legend high">High priority</span><span class="range num">score ≥ 60</span></div>
+      <div class="tier-row"><span class="pill-legend medium">Medium priority</span><span class="range num">score 35 to 59</span></div>
+      <div class="tier-row"><span class="pill-legend low">Low priority</span><span class="range num">score &lt; 35</span></div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="orgTitle">
+    <h2 class="section-title" id="orgTitle">How we rank organizers</h2>
+    <p class="section-body">On top of that merit score, Hackathon Finder adds a small, flat bonus depending on who’s actually running the hackathon, because a challenge run by a major company or a national programme carries a track record the merit score alone doesn’t capture.</p>
+
+    <div class="org-grid">
+      <div class="org-card">
+        <div class="org-top"><span>Flagship</span><span class="org-boost">+15</span></div>
+        <div class="org-bar"><div style="width:100%"></div></div>
+        <div class="org-examples">Big tech running it directly: <b>Google, Microsoft, Amazon, Meta, OpenAI, Anthropic</b> and <b>NVIDIA</b>.</div>
+      </div>
+      <div class="org-card">
+        <div class="org-top"><span>Major</span><span class="org-boost">+9</span></div>
+        <div class="org-bar"><div style="width:60%"></div></div>
+        <div class="org-examples">Large enterprises and national programmes: <b>Flipkart, Walmart, TCS, Infosys, Tata, Smart India Hackathon, ISRO</b> and others.</div>
+      </div>
+      <div class="org-card">
+        <div class="org-top"><span>Minor</span><span class="org-boost">+4</span></div>
+        <div class="org-bar"><div style="width:27%"></div></div>
+        <div class="org-examples">Large-scale student and community fixtures: <b>IIT tech fests, Hack Club, MLH, WeMakeDevs</b> and others.</div>
+      </div>
+    </div>
+
+    <p class="section-body">Because the bonus tops out at 15 points against a 100-point score, it nudges where a hackathon lands rather than deciding it outright: a weak hackathon with a big name attached still won’t out-rank a strong one on merit alone.</p>
+
+    <div class="note-card">
+      <strong>Two adjustments worth knowing about.</strong> A campus chapter running under a big name (an on-campus GDG or GDSC chapter event, a student club, an ambassador programme) gets bumped down to the next tier’s bonus, since it’s organized at chapter scale, not by the company itself. And simply being listed on a platform like Devfolio, Unstop, Devpost, HackerEarth or Hack2Skill isn’t an organizer boost on its own. Those are where hackathons are hosted, not who’s running them.
+    </div>
+  </section>
+
+  <div class="back-row">
+    <a class="btn back-link" href="/#browse">
+      <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+      Back to the list
+    </a>
+  </div>
+</main>
+
+</body>
+</html>
