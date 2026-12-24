@@ -31,6 +31,7 @@ class CARDS(BaseModel):
     prize_currency: str | None = None
     reg_end_at: datetime | None = None
     end_at: datetime | None = None
+    is_active: bool = True
     priority_tier: str          # set by priority()
     organizer_tier: str | None = None  # set by priority()
 
