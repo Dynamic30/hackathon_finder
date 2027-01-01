@@ -5,3 +5,4 @@ tests/
 __pycache__/
 .env
 frontend/mock_frotned.html
+design-drafts/

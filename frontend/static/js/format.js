@@ -1,15 +1,17 @@
 const DAY = 86400000;
-const SOURCES = { unstop: "Unstop", hackerearth: "HackerEarth", devfolio: "Devfolio", devpost: "Devpost", hack2skill: "Hack2Skill" };
+const SOURCES = { unstop: "Unstop", hackerearth: "HackerEarth", devfolio: "Devfolio", devpost: "Devpost", hack2skill: "Hack2Skill", mlh: "MLH" };
 const CURRENCIES = { INR: "₹", USD: "$" };
 
+const own = (table, key) => (Object.prototype.hasOwnProperty.call(table, key) ? table[key] : undefined);   // "constructor" is not a source
+
 function sourceLabel(source) {
-  return SOURCES[source] || source;
+  return own(SOURCES, source) || source;
 }
 
 function httpUrl(url) {                     // "" for anything that isn't a web link
   try {
     const link = new URL(url);
-    return /^https?:$/.test(link.protocol) ? link.href : "";
+    return /^https?:$/.test(link.protocol) && !link.username && !link.password ? link.href : "";
   } catch (e) {
     return "";
   }
@@ -21,7 +23,7 @@ function initial(title) {
 
 function formatPrize(amount, currency) {
   if (!amount) return "Not listed";
-  const symbol = CURRENCIES[currency] ?? (currency ? currency + " " : "₹");
+  const symbol = own(CURRENCIES, currency) ?? (currency ? currency + " " : "₹");
   const indian = !currency || currency === "INR";
   return symbol + amount.toLocaleString(indian ? "en-IN" : "en-US");
 }

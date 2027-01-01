@@ -138,7 +138,7 @@ async def all_cards(
             Hackathon.team_min, Hackathon.team_max,
             Hackathon.city, Hackathon.state, Hackathon.country, Hackathon.location_raw,
             Hackathon.prize_amount, Hackathon.prize_currency,
-            Hackathon.reg_end_at, Hackathon.end_at,
+            Hackathon.start_at, Hackathon.reg_end_at, Hackathon.end_at,
             Hackathon.date_confidence, Hackathon.registrations,
             Hackathon.is_active, Hackathon.scraped_at,
         )

@@ -44,14 +44,14 @@ function basics(h) {
 }
 
 function buildDial(h, className) {          // the ring: fuller means closing sooner
-  const dial = clone("dialTpl"), days = daysLeft(h), open = days !== null && days >= 0;
+  const dial = clone("dialTpl"), days = daysLeft(h), open = days !== null && days >= 0 && h.is_active !== false;
   dial.classList.add(className, "tier-" + h.priority_tier);
   dial.classList.toggle("closed", !open);
   dial.classList.toggle("urgent", open && days <= 2);
   dial.querySelector(".arc").style.strokeDashoffset = open ? Math.min(days / 30, 0.93) : 0;
-  dial.querySelector(".n").textContent = days > 0 ? days : "";
-  dial.querySelector(".u").textContent = days === null ? "TBA" : days < 0 ? "closed" : days === 0 ? "today" : days === 1 ? "day" : "days";
-  dial.setAttribute("aria-label", days === null ? "Closing date not announced" : days < 0 ? "Registration closed"
+  dial.querySelector(".n").textContent = open && days > 0 ? days : "";
+  dial.querySelector(".u").textContent = days === null ? "TBA" : !open ? "closed" : days === 0 ? "today" : days === 1 ? "day" : "days";
+  dial.setAttribute("aria-label", days === null ? "Closing date not announced" : !open ? "Registration closed"
     : `${days} day${days === 1 ? "" : "s"} left to register, ${h.priority_tier} priority`);
   return dial;
 }
@@ -73,13 +73,14 @@ function buildCard(h) {
       openModal(h);
     }
   });
-  return card;
+  return typeof withStar === "function" ? withStar(card, h) : card;
 }
 
 const cards = new Map();                    // reuse card elements so results don't flash on every search
 const cardFor = h => {
   const key = [h.source, h.source_id, daysLeft(h)].join(":");   // a new day makes a new card
   if (!cards.has(key)) cards.set(key, buildCard(h));
+  else if (typeof Stars !== "undefined") Stars.paint(cards.get(key).querySelector(".star"));   // it may have been off the page while the star changed
   return cards.get(key);
 };
 
@@ -386,7 +387,7 @@ fetchLastUpdated().then(({ scraped_at }) => {
   if (!scraped_at) return;
   const at = new Date(scraped_at);
   const time = at.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }), date = at.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-  $("updatedAt").textContent = +startOfDay(at) === +TODAY ? time : date;
+  $("updatedAt").textContent = "Updated " + (+startOfDay(at) === +TODAY ? time : date);
   $("updated").title = `Updated ${date}, ${time}`;
   $("updated").hidden = false;
 }).catch(() => {});

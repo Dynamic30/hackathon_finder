@@ -1,0 +1,31 @@
+/* "Big hackathons, dates not announced yet", above the list. Hidden until upcoming.json has a valid entry. */
+.upcoming { --up-card: 78px; width: 100%; margin-top: var(--space-lg); text-align: left; }
+.upcoming-title { margin-bottom: var(--space-sm); font-size: 13px; line-height: 18px; font-weight: 600; color: var(--color-muted); }
+.upcoming-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xs) var(--space-sm); }
+@media (min-width: 900px) { .upcoming-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+.upcoming-card {
+  display: flex; align-items: flex-start; gap: var(--space-xs); height: 100%; min-height: var(--up-card); padding: var(--space-sm) var(--space-md);
+  background: var(--color-sheet); border-radius: var(--radius-inner); box-shadow: var(--shadow-sm); text-align: left;
+  transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+}
+.upcoming-card:is(:hover, :focus-visible) { box-shadow: var(--shadow-md); }
+.upcoming-card:hover { transform: translateY(-2px); }
+@media (hover: none) { .upcoming-card:hover { transform: none; } }
+.upcoming-body { flex: 1; min-width: 0; }
+.upcoming-body > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.upcoming-body > .sr-only { display: inline; }
+.upcoming-name { font-size: 14.5px; line-height: 1.3; font-weight: 600; letter-spacing: var(--tracking-display); }
+.upcoming-org, .upcoming-when { font-size: 12.5px; line-height: 1.4; font-weight: 500; color: var(--color-muted); }
+.upcoming-org:empty { display: none; }
+.upcoming-when b { font-weight: 600; color: var(--color-accent); }
+.upcoming-card svg { flex-shrink: 0; margin-top: var(--space-3xs); color: var(--color-faint); }
+
+/* phones: one row you can swipe, running to the screen edges like the tabs row */
+@media (max-width: 640px) {
+  .upcoming { align-self: stretch; width: auto; margin-inline: calc(-1 * var(--gutter)); }
+  .upcoming-title { padding-inline: var(--gutter); }
+  .upcoming-list { display: flex; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--gutter); scrollbar-width: none; padding: 6px var(--gutter) 20px; margin-block: -6px -20px; }   /* room for the shadow and focus ring, which a scroller would cut */
+  .upcoming-list::-webkit-scrollbar { display: none; }
+  .upcoming-list > li { flex: 0 0 min(236px, 72vw); scroll-snap-align: start; }
+}

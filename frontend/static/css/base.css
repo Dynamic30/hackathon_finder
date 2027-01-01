@@ -97,7 +97,7 @@ header {
   position: sticky; top: 0; z-index: var(--z-sticky); background: var(--color-paper); box-shadow: 0 1px 0 var(--color-rule), 0 -2px 0 var(--color-paper);   /* the second one hides a hairline gap at 120% zoom */
   transition: background var(--dur-med) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
 }
-.header-inner { display: grid; grid-template-columns: minmax(288px, 1fr) minmax(0, 420px) minmax(288px, 1fr); align-items: center; column-gap: var(--space-md); height: var(--header-h); }
+.header-inner { display: grid; grid-template-columns: minmax(288px, 1fr) minmax(0, 420px) minmax(356px, 1fr); align-items: center; column-gap: var(--space-md); height: var(--header-h); }
 .brand { grid-area: 1 / 1; justify-self: start; display: flex; align-items: center; gap: var(--space-xs); white-space: nowrap; }
 .brand-mark {
   width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; background: var(--color-ink); color: var(--color-paper);

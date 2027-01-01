@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 import asyncio
 from sqlalchemy import create_engine, text
 from dotenv import load_dotenv
-from scrapers import unstop,hackerearth,devpost,devfolio,hack2skills
+from scrapers import unstop,hackerearth,devpost,devfolio,hack2skills,mlh
 import json
 import os
 
@@ -59,6 +59,7 @@ async def scraper_runs():
         asyncio.to_thread(devfolio.devfolio_data),
         asyncio.to_thread(devpost.devpost_data),
         asyncio.to_thread(hack2skills.hack2skill_data),
+        # asyncio.to_thread(mlh.mlh_data),   # off until duplicates of Devpost/Devfolio/Unstop events are handled
         return_exceptions=True,
     )
 
