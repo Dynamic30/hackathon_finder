@@ -1,0 +1,59 @@
+/* Starred hackathons: the star button, the Starred view, and the closed cards kept in it. */
+.star {
+  position: relative; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; flex-shrink: 0; padding: 0;
+  border: none; border-radius: 50%; background: none; color: var(--color-faint); cursor: pointer;
+  transition: color var(--dur-short) var(--ease-out), background var(--dur-short) var(--ease-out), translate var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+}
+.star svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.star::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; }   /* a 44px tap area */
+@media (hover: hover) { .star:hover { color: var(--color-ink); background: var(--color-paper-3); } }   /* not after a tap */
+.star:active { transform: scale(0.88); }
+.star[aria-pressed="true"] { color: var(--color-accent); }
+.star[aria-pressed="true"] svg { fill: currentColor; }
+.star[aria-pressed="true"] svg { animation: star-pop var(--dur-short) var(--ease-out); }
+@keyframes star-pop { 50% { transform: scale(1.25); } }
+
+/* on a card: under the avatar. In the compact list there is no room under it, so it sits at the right */
+.card-wrap { position: relative; }
+.card-wrap > .star { position: absolute; z-index: 1; left: 29px; top: 68px; }
+@media (hover: hover) {                     /* the card lifts, and so does its star: the star is beside the card, so the wrapper is what is hovered */
+  .list:not(.mode-list) .card-wrap:hover > .card { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  .list:not(.mode-list) .card-wrap:is(:hover, :has(.card:focus-visible)) > .star { translate: 0 -2px; }
+}
+.mode-list .card { padding-right: 56px; }
+.mode-list .card-wrap > .star { left: auto; right: 12px; top: calc(50% - 18px); }
+.mode-list .card-wrap:hover > .star:not([aria-pressed="true"]) { color: var(--color-muted); }   /* keeps 3:1 on the hovered row */
+@media (hover: hover) { .mode-list .card-wrap > .star:not([aria-pressed="true"]):hover { color: var(--color-ink); } }
+@media (max-width: 640px) {
+  .card-wrap > .star { left: 18px; top: 60px; }
+  .mode-list .card { padding-right: 44px; }
+  .mode-list .card-wrap > .star { right: 4px; }
+  .star-label { display: none; }
+  .tabs { gap: 6px; }
+  .tabs .tab { padding-inline: 10px; }
+  .tabs #starsBtn { gap: 4px; }
+}
+@media (max-width: 380px) { .tabs { gap: 4px; } .tabs .tab { padding-inline: 8px; } }   /* the five tabs still fit one row */
+@media (max-width: 340px) { .tabs .tab { font-size: 12px; padding-inline: 6px; } }
+
+/* the Starred button, and the view it opens */
+#starsBtn { display: flex; align-items: center; gap: 6px; }
+#starsBtn.active svg { fill: currentColor; }
+#starCount:empty { display: none; }
+.controls.is-starred :is(.sort-wrap, .filters-wrap) { opacity: 0.45; }
+#browse.starring :is(#list, #status, #sentinel) { display: none; }
+.star-note { margin: var(--space-md) 0 0; font-size: 12.5px; line-height: 1.45; color: var(--color-muted); }
+.star-note:not([hidden]) ~ .list { padding-top: var(--space-sm); }
+
+/* closed or gone: kept, greyed, with its date */
+.list:not(.mode-list) .card-wrap.gone .card { box-shadow: inset 0 0 0 1px var(--color-rule); }
+[data-theme="light"] .list:not(.mode-list) .card-wrap.gone .card { background: none; }   /* in dark the chips need the card's own grey; in the compact list the row keeps its hover */
+.card-wrap.gone .tag.free { color: color-mix(in oklab, var(--tier-low), var(--color-ink) 30%); }
+.card-wrap.gone .card-avatar { background: var(--color-paper-3); }
+.card-wrap.gone :is(.card-title, .org-name, .prize-fig .v) { color: var(--color-muted); }
+.tag.when { color: var(--color-ink); background: var(--color-paper-3); white-space: nowrap; }
+.mode-list .gone .card-tags { display: flex; margin-top: var(--space-xs); }
+.mode-list .gone .tag:not(.when) { display: none; }
+
+/* the calendar's day list */
+.cv-item > .star { align-self: flex-start; margin: -6px -8px 0 0; }

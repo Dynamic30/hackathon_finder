@@ -29,6 +29,7 @@ class CARDS(BaseModel):
     location_raw: str | None = None
     prize_amount: int | None = None
     prize_currency: str | None = None
+    start_at: datetime | None = None
     reg_end_at: datetime | None = None
     end_at: datetime | None = None
     is_active: bool = True
@@ -38,7 +39,6 @@ class CARDS(BaseModel):
 class HackathonDetail(CARDS):
     description: str | None = None
     description_format: str | None = None
-    start_at: datetime | None = None
     reg_start_at: datetime | None = None
     registrations: int | None = None
     image_url: str | None = None

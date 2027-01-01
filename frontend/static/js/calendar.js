@@ -54,9 +54,25 @@ function icsFile(hackathons, remind) {
 }
 
 /* ---- a web page with the same calendar in it, for keeping or sharing ---- */
+/* The days an event runs, if it really has them. Unstop's two dates are when sign-ups open and close, not the event itself,
+   so it never counts. Anything over a week counts as "no start date" too. */
+const dayKey = d => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+function runOf(h) {
+  const a = Date.parse(h.start_at), b = Date.parse(h.end_at);
+  if (h.source === "unstop" || isNaN(a) || isNaN(b) || b < a) return {};
+  const local = (t, last) => {
+    if (t % DAY === 0) { const u = new Date(t); return new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate()); }   // a bare date
+    const d = new Date(t);
+    return last && +startOfDay(d) === t ? addDays(d, -1) : startOfDay(d);                                                 // exactly 12:00 AM ends the day before
+  };
+  const from = local(a, false), to = local(b, true);
+  return Math.round((to - from) / DAY) > 6 ? {} : { from: dayKey(from), to: dayKey(to) };
+}
+
 const slim = h => {
   const closes = deadline(h);
   return {
+    ...runOf(h),
     title: h.title.trim(), org: h.organizer || "", day: `${closes.getFullYear()}-${two(closes.getMonth() + 1)}-${two(closes.getDate())}`,
     time: hasTime(h) ? closes.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : "",
     prize: h.prize_amount ? formatPrize(h.prize_amount, h.prize_currency) : "", place: formatLocation(h), tags: h.tags.join(" "), at: h.is_active === false ? 0 : +closes,
@@ -110,7 +126,7 @@ const ROWS = {
   org: ["Organizer", ["", "All"], ["flagship", "Flagship"], ["major", "Major"], ["minor", "Minor"]],
   place: ["Where", ["", "Anywhere"], ["online", "Online"], ["offline", "In person"]],
 };
-const cal = { month: [], tier: [], org: [], place: [], q: "" };
+const cal = { month: [], tier: [], org: [], place: [], q: "", mode: "closing" };
 let calItems = [], calRequest, calReady = false, calFailed = false;
 
 const TESTS = {
@@ -133,6 +149,7 @@ function calLink() {
   const params = new URLSearchParams();
   for (const [name, key] of Object.entries(LINK)) if (cal[key].length) params.set(name, key === "month" ? cal[key][0] : cal[key].join("-"));
   if (cal.q.trim()) params.set("q", cal.q.trim());
+  if (cal.mode === "running") params.set("mode", "running");      // Closing stays out, so old links are the same
   return "/calendar.html#" + params;
 }
 function readCalLink() {
@@ -142,6 +159,7 @@ function readCalLink() {
     cal[key] = allowed.filter(value => (key === "month" ? asked === value : asked.split("-").includes(value)));
   }
   cal.q = (params.get("q") || "").slice(0, 100);
+  cal.mode = params.get("mode") === "running" ? "running" : "closing";
 }
 
 function loadCalendar() {                   // every month, once; a failed try is tried again next time

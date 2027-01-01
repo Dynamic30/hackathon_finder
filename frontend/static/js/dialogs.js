@@ -10,7 +10,8 @@ function openOverlay(el) {                  // the page behind a dialog can't be
 function closeOverlay(el) {
   el.classList.remove("open");
   behind.forEach(part => { part.inert = false; });
-  opener.focus({ preventScroll: true });
+  const back = opener?.isConnected ? opener : typeof starring !== "undefined" && starring ? document.getElementById("starsBtn") : null;   // the card may be gone if the Starred view redrew
+  back?.focus({ preventScroll: true });
 }
 document.addEventListener("click", e => {
   const overlay = e.target.closest(".overlay");
